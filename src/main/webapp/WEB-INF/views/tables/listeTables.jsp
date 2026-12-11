@@ -74,6 +74,9 @@
     <a href="${pageContext.request.contextPath}/tables?action=new" class="btn-outline">
         <i class="fa-solid fa-plus"></i> Ajouter une table
     </a>
+    <button type="button" class="btn-tool" onclick="window.print()">
+    <i class="fa-solid fa-print"></i> Imprimer
+</button>
 </div>
 
 <!-- 1. عرض الجدول (Vue Liste) -->
