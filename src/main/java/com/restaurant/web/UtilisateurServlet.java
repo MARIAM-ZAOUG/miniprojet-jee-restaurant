@@ -1,9 +1,10 @@
 package com.restaurant.web;
 
+import com.restaurant.dao.impl.UtilisateurDAOImpl;
 import com.restaurant.model.Utilisateur;
 import com.restaurant.service.MetierException;
 import com.restaurant.service.UtilisateurService;
-import com.restaurant.util.ApplicationFactory;
+import com.restaurant.service.impl.UtilisateurServiceImpl;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -22,7 +23,7 @@ public class UtilisateurServlet extends HttpServlet {
 
     @Override
     public void init() {
-    	this.utilisateurService = new com.restaurant.service.impl.UtilisateurServiceImpl(new com.restaurant.dao.impl.UtilisateurDAOImpl());
+        this.utilisateurService = new UtilisateurServiceImpl(new UtilisateurDAOImpl());
     }
 
     private Utilisateur verifierAdmin(HttpServletRequest request, HttpServletResponse response) throws IOException {
@@ -80,7 +81,8 @@ public class UtilisateurServlet extends HttpServlet {
             request.getSession().setAttribute("errorMessage", e.getMessage());
             response.sendRedirect(request.getContextPath() + "/utilisateurs");
         }
-    } 
+    }
+
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {

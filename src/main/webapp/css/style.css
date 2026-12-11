@@ -265,7 +265,7 @@ body {
     70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
     100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
 }
-
+/* ===== KPI STAT CARDS ===== */
 .stats-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -298,7 +298,7 @@ body {
     color: #059669;
 }
 
-
+/* ===== FILTER BAR ===== */
 .filter-bar {
     background: var(--bg-white);
     border: 1px solid var(--border-color);
@@ -324,7 +324,7 @@ body {
     margin: 0;
 }
 
-
+/* ===== INPUTS & BUTTONS ===== */
 input[type="text"],
 input[type="number"],
 input[type="password"],
@@ -384,7 +384,7 @@ input:focus, select:focus {
     background-color: var(--primary-light);
 }
 
-
+/* ===== TABLE CARD ===== */
 .table-card {
     background: var(--bg-white);
     border: 1px solid var(--border-color);
@@ -509,7 +509,7 @@ tr:hover td {
     text-decoration: underline;
 }
 
-
+/* ===== ALERTS ===== */
 .alert-success {
     background: #ECFDF5;
     color: #065F46;
@@ -530,7 +530,7 @@ tr:hover td {
     font-weight: 500;
 }
 
-
+/* ===== FORM CARD (لصفحات الإضافة والتعديل) ===== */
 .form-card {
     background: var(--bg-white);
     border: 1px solid var(--border-color);
@@ -613,7 +613,7 @@ footer {
 .badge-serveur::before {
     background: #0284C7;
 }
-
+/* ===== VIEW TOGGLE & PLAN DE SALLE (GRILLE) ===== */
 .view-toggle {
     display: inline-flex;
     background: var(--bg-body);
@@ -800,7 +800,7 @@ footer {
 .btn-danger:hover {
     background: #B91C1C;
 }
-
+/* ===== VIEW TOGGLE & PLAN DE SALLE (GRILLE) ===== */
 .view-toggle {
     display: inline-flex;
     background: var(--bg-body);
@@ -1244,117 +1244,3 @@ body.dark-mode .logout-btn { background: rgba(225, 29, 72, 0.15); }
 .progress-fill.low { background: #10B981; }   
 .progress-fill.medium { background: #F59E0B; } 
 .progress-fill.high { background: #EF4444; }  
-
-.user-cell {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.user-avatar-circle {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: 15px;
-    text-transform: uppercase;
-    flex-shrink: 0;
-}
-
-.user-avatar-circle.admin {
-    background: linear-gradient(135deg, #9333EA, #6D28D9);
-    color: #fff;
-    box-shadow: 0 3px 10px rgba(147, 51, 234, 0.25);
-}
-
-.user-avatar-circle.serveur {
-    background: linear-gradient(135deg, #0EA5E9, #0284C7);
-    color: #fff;
-    box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
-}
-
-.user-info-name {
-    font-weight: 600;
-    color: var(--text-dark);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.badge-you {
-    background: #DCFCE7;
-    color: #15803D;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 999px;
-}
-
-.login-pill {
-    background: var(--bg-body);
-    color: var(--text-muted);
-    border: 1px solid var(--border-color);
-    padding: 4px 10px;
-    border-radius: 8px;
-    font-family: monospace;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.btn-action-edit, .btn-action-delete {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-    transition: all 0.2s ease;
-}
-
-.btn-action-edit {
-    background: #FEF3C7;
-    color: #B45309 !important;
-}
-
-.btn-action-edit:hover {
-    background: #FDE68A;
-    transform: translateY(-1px);
-}
-
-.btn-action-delete {
-    background: #FEE2E2;
-    color: #DC2626 !important;
-}
-
-.btn-action-delete:hover {
-    background: #FECACA;
-    transform: translateY(-1px);
-}
-
-.role-filters {
-    display: flex;
-    gap: 8px;
-}
-
-.role-pill-btn {
-    background: var(--bg-body);
-    color: var(--text-muted);
-    border: 1px solid var(--border-color);
-    padding: 7px 14px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-.role-pill-btn.active, .role-pill-btn:hover {
-    background: var(--primary);
-    color: #fff;
-    border-color: var(--primary);
-}

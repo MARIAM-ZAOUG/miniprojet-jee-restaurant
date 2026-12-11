@@ -6,8 +6,8 @@
               maxTotal="20"
               maxIdle="10"
               maxWaitMillis="10000"
-              username="root"
-              password=""
+              username="resto_user"
+              password="RestoPass2026!"
               driverClassName="com.mysql.cj.jdbc.Driver"
               url="jdbc:mysql://localhost:3306/gestion_restaurant?useSSL=false&amp;allowPublicKeyRetrieval=true&amp;serverTimezone=UTC&amp;characterEncoding=UTF-8"/>
 </Context>
