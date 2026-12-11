@@ -71,11 +71,16 @@
         </select>
         <button type="submit" class="btn-primary">Filtrer</button>
     </form>
-    <a href="${pageContext.request.contextPath}/tables?action=new" class="btn-outline">
-        <i class="fa-solid fa-plus"></i> Ajouter une table
-    </a>
-</div>
 
+    <div style="display: flex; gap: 10px; align-items: center;">
+        <button type="button" class="btn-tool" onclick="window.print()">
+            <i class="fa-solid fa-print"></i> Imprimer
+        </button>
+        <a href="${pageContext.request.contextPath}/tables?action=new" class="btn-outline">
+            <i class="fa-solid fa-plus"></i> Ajouter une table
+        </a>
+    </div>
+</div>
 <!-- 1. عرض الجدول (Vue Liste) -->
 <div id="listView" class="table-card">
     <table>
