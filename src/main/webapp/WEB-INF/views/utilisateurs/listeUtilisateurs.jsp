@@ -1,6 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <jsp:include page="/WEB-INF/views/fragments/header.jsp" />
 
 <c:set var="totalUsers" value="0" />
@@ -40,47 +39,29 @@
     <div class="stat-card"><div class="stat-label">Serveurs</div><div class="stat-value" style="color: #0284C7;">${totalServeurs} serveur(s)</div></div>
 </div>
 
-<!-- شريط البحث + فلترات سريعة -->
+<!-- شريط البحث الفوري -->
 <div class="filter-bar">
     <div class="search-box">
         <i class="fa-solid fa-magnifying-glass"></i>
         <input type="text" id="userSearch" placeholder="Rechercher par nom, login ou rôle..." onkeyup="filterUsers()" />
     </div>
-    <div class="role-filters">
-        <button type="button" class="role-pill-btn active" onclick="setRoleFilter('ALL', this)">Tous</button>
-        <button type="button" class="role-pill-btn" onclick="setRoleFilter('ADMIN', this)">Admins</button>
-        <button type="button" class="role-pill-btn" onclick="setRoleFilter('SERVEUR', this)">Serveurs</button>
-    </div>
 </div>
 
-<!-- الجدول العصري -->
 <div class="table-card">
     <table id="usersTable">
         <thead>
             <tr>
-                <th>Membre</th>
-                <th>Identifiant</th>
+                <th>Nom complet</th>
+                <th>Login</th>
                 <th>Rôle</th>
                 <th>Actions</th>
             </tr>
         </thead>
         <tbody>
             <c:forEach var="u" items="${utilisateurs}">
-                <tr data-role="${u.role}">
-                    <td>
-                        <div class="user-cell">
-                            <div class="user-avatar-circle ${u.role == 'ADMIN' ? 'admin' : 'serveur'}">
-                                ${fn:substring(u.nomComplet, 0, 1)}
-                            </div>
-                            <div class="user-info-name">
-                                ${u.nomComplet}
-                                <c:if test="${u.id == sessionScope.utilisateurConnecte.id}">
-                                    <span class="badge-you">Vous</span>
-                                </c:if>
-                            </div>
-                        </div>
-                    </td>
-                    <td><span class="login-pill">@${u.login}</span></td>
+                <tr>
+                    <td><div class="table-name"><i class="fa-regular fa-circle-user"></i> ${u.nomComplet}</div></td>
+                    <td><code>${u.login}</code></td>
                     <td>
                         <c:choose>
                             <c:when test="${u.role == 'ADMIN'}"><span class="badge badge-admin">ADMIN</span></c:when>
@@ -89,11 +70,9 @@
                     </td>
                     <td>
                         <div class="action-links">
-                            <a href="${pageContext.request.contextPath}/utilisateurs?action=edit&id=${u.id}" class="btn-action-edit">
-                                <i class="fa-solid fa-pen"></i> Modifier
-                            </a>
+                            <a href="${pageContext.request.contextPath}/utilisateurs?action=edit&id=${u.id}" class="link-edit">Modifier</a>
                             <c:if test="${u.id != sessionScope.utilisateurConnecte.id}">
-                                <a href="#" class="btn-action-delete"
+                                <a href="#" class="link-delete"
                                    onclick="return openDeleteModal('${pageContext.request.contextPath}/utilisateurs?action=delete&id=${u.id}', 'Voulez-vous vraiment supprimer l\'utilisateur ${u.nomComplet} ?');">
                                     <i class="fa-regular fa-trash-can"></i> Supprimer
                                 </a>
@@ -107,22 +86,11 @@
 </div>
 
 <script>
-    let currentRoleFilter = 'ALL';
-
-    function setRoleFilter(role, btn) {
-        currentRoleFilter = role;
-        document.querySelectorAll('.role-pill-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        filterUsers();
-    }
-
     function filterUsers() {
         const query = document.getElementById('userSearch').value.toLowerCase();
         const rows = document.querySelectorAll('#usersTable tbody tr');
         rows.forEach(row => {
-            const matchesText = row.textContent.toLowerCase().includes(query);
-            const matchesRole = (currentRoleFilter === 'ALL') || (row.getAttribute('data-role') === currentRoleFilter);
-            row.style.display = (matchesText && matchesRole) ? '' : 'none';
+            row.style.display = row.textContent.toLowerCase().includes(query) ? '' : 'none';
         });
     }
 </script>
