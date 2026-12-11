@@ -25,7 +25,9 @@ public class CommandeDAOImpl implements CommandeDAO {
     public List<Commande> search(String statut, Integer numeroTable) throws Exception {
         List<Commande> liste = new ArrayList<>();
         StringBuilder sql = new StringBuilder(
-            "SELECT c.id, c.date_commande, c.statut, c.total, c.table_id, t.numero AS numero_table, " +
+            "SELECT c.id, c.date_commande, c.statut, " +
+            "COALESCE((SELECT SUM(lc.quantite * lc.prix_unitaire) FROM ligne_commande lc WHERE lc.commande_id = c.id), 0) AS total, " +
+            "c.table_id, t.numero AS numero_table, " +
             "c.utilisateur_id, u.nom_complet AS nom_serveur " +
             "FROM commande c " +
             "JOIN table_resto t ON c.table_id = t.id " +
@@ -63,7 +65,9 @@ public class CommandeDAOImpl implements CommandeDAO {
     @Override
     public Commande findById(int id) throws Exception {
         String sqlCommande =
-            "SELECT c.id, c.date_commande, c.statut, c.total, c.table_id, t.numero AS numero_table, " +
+            "SELECT c.id, c.date_commande, c.statut, " +
+            "COALESCE((SELECT SUM(lc.quantite * lc.prix_unitaire) FROM ligne_commande lc WHERE lc.commande_id = c.id), 0) AS total, " +
+            "c.table_id, t.numero AS numero_table, " +
             "c.utilisateur_id, u.nom_complet AS nom_serveur " +
             "FROM commande c " +
             "JOIN table_resto t ON c.table_id = t.id " +
@@ -111,7 +115,7 @@ public class CommandeDAOImpl implements CommandeDAO {
 
     @Override
     public int creerCommandeAvecLignes(Commande commande) throws Exception {
-        String sqlInsertCmd = "INSERT INTO commande (date_commande, statut, total, table_id, utilisateur_id) VALUES (?, ?, ?, ?, ?)";
+        String sqlInsertCmd = "INSERT INTO commande (date_commande, statut, table_id, utilisateur_id) VALUES (?, ?, ?, ?)";
         String sqlInsertLigne = "INSERT INTO ligne_commande (commande_id, plat_id, quantite, prix_unitaire) VALUES (?, ?, ?, ?)";
         String sqlUpdateTable = "UPDATE table_resto SET statut = 'OCCUPEE' WHERE id = ?";
 
@@ -124,9 +128,8 @@ public class CommandeDAOImpl implements CommandeDAO {
             try (PreparedStatement psCmd = conn.prepareStatement(sqlInsertCmd, Statement.RETURN_GENERATED_KEYS)) {
                 psCmd.setTimestamp(1, Timestamp.valueOf(commande.getDateCommande()));
                 psCmd.setString(2, commande.getStatut());
-                psCmd.setDouble(3, commande.getTotal());
-                psCmd.setInt(4, commande.getTableId());
-                psCmd.setInt(5, commande.getUtilisateurId());
+                psCmd.setInt(3, commande.getTableId());
+                psCmd.setInt(4, commande.getUtilisateurId());
                 psCmd.executeUpdate();
 
                 try (ResultSet keys = psCmd.getGeneratedKeys()) {
@@ -175,76 +178,26 @@ public class CommandeDAOImpl implements CommandeDAO {
             "INSERT INTO ligne_commande (commande_id, plat_id, quantite, prix_unitaire) " +
             "VALUES (?, ?, ?, ?) " +
             "ON DUPLICATE KEY UPDATE quantite = quantite + VALUES(quantite), prix_unitaire = VALUES(prix_unitaire)";
-        String sqlRecalculTotal =
-            "UPDATE commande SET total = COALESCE((SELECT SUM(quantite * prix_unitaire) FROM ligne_commande WHERE commande_id = ?), 0) WHERE id = ?";
 
-        Connection conn = null;
-        try {
-            conn = DBConnection.getConnection();
-            conn.setAutoCommit(false);
-
-            try (PreparedStatement ps = conn.prepareStatement(sqlUpsert)) {
-                ps.setInt(1, commandeId);
-                ps.setInt(2, ligne.getPlatId());
-                ps.setInt(3, ligne.getQuantite());
-                ps.setDouble(4, ligne.getPrixUnitaire());
-                ps.executeUpdate();
-            }
-
-            try (PreparedStatement psTotal = conn.prepareStatement(sqlRecalculTotal)) {
-                psTotal.setInt(1, commandeId);
-                psTotal.setInt(2, commandeId);
-                psTotal.executeUpdate();
-            }
-
-            conn.commit();
-        } catch (Exception e) {
-            if (conn != null) {
-                conn.rollback();
-            }
-            throw e;
-        } finally {
-            if (conn != null) {
-                conn.setAutoCommit(true);
-                conn.close();
-            }
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sqlUpsert)) {
+            ps.setInt(1, commandeId);
+            ps.setInt(2, ligne.getPlatId());
+            ps.setInt(3, ligne.getQuantite());
+            ps.setDouble(4, ligne.getPrixUnitaire());
+            ps.executeUpdate();
         }
     }
 
     @Override
     public void supprimerLigne(int commandeId, int ligneId) throws Exception {
         String sqlDelete = "DELETE FROM ligne_commande WHERE id = ? AND commande_id = ?";
-        String sqlRecalculTotal =
-            "UPDATE commande SET total = COALESCE((SELECT SUM(quantite * prix_unitaire) FROM ligne_commande WHERE commande_id = ?), 0) WHERE id = ?";
 
-        Connection conn = null;
-        try {
-            conn = DBConnection.getConnection();
-            conn.setAutoCommit(false);
-
-            try (PreparedStatement ps = conn.prepareStatement(sqlDelete)) {
-                ps.setInt(1, ligneId);
-                ps.setInt(2, commandeId);
-                ps.executeUpdate();
-            }
-
-            try (PreparedStatement psTotal = conn.prepareStatement(sqlRecalculTotal)) {
-                psTotal.setInt(1, commandeId);
-                psTotal.setInt(2, commandeId);
-                psTotal.executeUpdate();
-            }
-
-            conn.commit();
-        } catch (Exception e) {
-            if (conn != null) {
-                conn.rollback();
-            }
-            throw e;
-        } finally {
-            if (conn != null) {
-                conn.setAutoCommit(true);
-                conn.close();
-            }
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sqlDelete)) {
+            ps.setInt(1, ligneId);
+            ps.setInt(2, commandeId);
+            ps.executeUpdate();
         }
     }
 
@@ -300,7 +253,11 @@ public class CommandeDAOImpl implements CommandeDAO {
 
     @Override
     public double calculerChiffreAffaires() throws Exception {
-        String sql = "SELECT COALESCE(SUM(total), 0) FROM commande WHERE statut = 'PAYEE'";
+        String sql =
+            "SELECT COALESCE(SUM(lc.quantite * lc.prix_unitaire), 0) " +
+            "FROM ligne_commande lc " +
+            "JOIN commande c ON lc.commande_id = c.id " +
+            "WHERE c.statut = 'PAYEE'";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -315,7 +272,9 @@ public class CommandeDAOImpl implements CommandeDAO {
     public List<Commande> findRecent(int limite) throws Exception {
         List<Commande> liste = new ArrayList<>();
         String sql =
-            "SELECT c.id, c.date_commande, c.statut, c.total, c.table_id, t.numero AS numero_table, " +
+            "SELECT c.id, c.date_commande, c.statut, " +
+            "COALESCE((SELECT SUM(lc.quantite * lc.prix_unitaire) FROM ligne_commande lc WHERE lc.commande_id = c.id), 0) AS total, " +
+            "c.table_id, t.numero AS numero_table, " +
             "c.utilisateur_id, u.nom_complet AS nom_serveur " +
             "FROM commande c " +
             "JOIN table_resto t ON c.table_id = t.id " +
